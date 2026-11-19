@@ -36,7 +36,7 @@
   const playbackStatus = document.createElement('p');
   playbackStatus.setAttribute('role', 'status');
   playbackStatus.setAttribute('aria-live', 'polite');
-  player.after(playbackStatus);
+  reelStory.after(playbackStatus);
   player.addEventListener('loadstart', () => {
     playbackStatus.textContent = document.documentElement.lang === 'en' ? 'Loading video…' : 'در حال بارگذاری ویدیو…';
   });
