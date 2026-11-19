@@ -66,62 +66,41 @@ jobs:
           await writeFile(join(root, '.nojekyll'), '');
           console.log('All 155 release files passed checksum verification.');
           NODE
-      - name: Publish and verify original videos in GitHub Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify same-origin video delivery
         shell: bash
         run: |
           set -euo pipefail
-          tag='portfolio-videos-08143875'
-          if ! gh release view "$tag" > /dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title 'Portfolio preview videos' --notes 'Original video files for the portfolio access preview.'
-          fi
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$RUNNER_TEMP/portfolio-release.json"
-          mapfile -t missing < <(node --input-type=module <<'NODE'
-          import { readFile } from 'node:fs/promises';
-          const { assets } = JSON.parse(await readFile(process.env.RUNNER_TEMP + '/portfolio-release.json', 'utf8'));
-          const uploaded = new Set(assets.filter(asset => asset.state === 'uploaded').map(asset => asset.name));
-          const manifest = (await readFile('release.sha256', 'utf8')).trim().split('\n');
-          for (const entry of manifest) {
-            const match = /^\w{64}  (assets\/portfolio\/([a-z0-9-]+\.mp4))$/.exec(entry);
-            if (match && !uploaded.has(match[2])) console.log('_site/' + match[1]);
-          }
-          NODE
-          )
-          if (( ${#missing[@]} )); then
-            gh release upload "$tag" "${missing[@]}"
-          fi
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$RUNNER_TEMP/portfolio-release.json"
+          cp work-gallery.js _site/work-gallery.js
           node --input-type=module <<'NODE'
-          import { readdir, readFile, unlink, writeFile } from 'node:fs/promises';
-          const { assets } = JSON.parse(await readFile(process.env.RUNNER_TEMP + '/portfolio-release.json', 'utf8'));
-          const uploaded = new Map(assets.map(asset => [asset.name, asset]));
-          const manifest = (await readFile('release.sha256', 'utf8')).trim().split('\n');
-          const links = new Map();
-          for (const entry of manifest) {
-            const match = /^([a-f0-9]{64})  (assets\/portfolio\/([a-z0-9-]+\.mp4))$/.exec(entry);
-            if (!match) continue;
-            const [, hash, path, name] = match;
-            const asset = uploaded.get(name);
-            if (asset?.state !== 'uploaded' || asset.digest !== 'sha256:' + hash) {
-              throw new Error('Release video checksum mismatch: ' + name);
-            }
-            links.set(path, asset.browser_download_url);
+          import { readFile, writeFile, readdir, stat } from 'node:fs/promises';
+          import { join } from 'node:path';
+          import { createHash } from 'node:crypto';
+          const entries = (await readFile('release.sha256', 'utf8')).trim().split('\n');
+          const videos = entries.map(line => /^([a-f0-9]{64})  (assets\/portfolio\/[a-z0-9-]+\.mp4)$/.exec(line)).filter(Boolean);
+          if (videos.length !== 45) throw new Error('All 45 original videos are required.');
+          const expected = new Set(videos.map(([, , path]) => path));
+          for (const [, hash, path] of videos) {
+            const bytes = await readFile(join('_site', path));
+            if (createHash('sha256').update(bytes).digest('hex') !== hash) throw new Error('Damaged or missing video: ' + path);
+            if (bytes.toString('ascii', 4, 8) !== 'ftyp') throw new Error('Invalid MP4: ' + path);
           }
-          if (links.size !== 45) throw new Error('Expected 45 original release videos.');
+          let checked = 0;
           for (const name of await readdir('_site')) {
             if (!name.endsWith('.html')) continue;
-            const file = '_site/' + name;
-            const original = await readFile(file, 'utf8');
-            const updated = original.replace(/assets\/portfolio\/[a-z0-9-]+\.mp4/g, path => {
-              if (!links.has(path)) throw new Error('Unknown video reference: ' + path);
-              return links.get(path);
-            });
-            if (updated !== original) await writeFile(file, updated);
+            const path = join('_site', name);
+            let html = await readFile(path, 'utf8');
+            if (html.includes('/releases/download/')) throw new Error('Download-only media URL: ' + name);
+            for (const [, ref] of html.matchAll(/(?:src|href|data-preview)="([^"]+\.mp4)"/g)) {
+              if (!ref.startsWith('assets/portfolio/')) throw new Error('External video: ' + ref);
+              const info = await stat(join('_site', ref));
+              if (!info.size) throw new Error('Empty video: ' + ref);
+              checked++;
+            }
+            html = html.replace('work-gallery.js?v=1', 'work-gallery.js?v=20261119');
+            await writeFile(path, html);
           }
-          await Promise.all([...links.keys()].map(path => unlink('_site/' + path)));
-          console.log('All 45 original video checksums verified in GitHub Releases.');
+          if (checked < 45) throw new Error('Missing gallery references.');
+          console.log('Verified all 45 original MP4s and ' + checked + ' same-origin media references.');
           NODE
       - uses: actions/upload-pages-artifact@v4
         with:
