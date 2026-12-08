@@ -100,7 +100,9 @@ jobs:
               checked++;
             }
             html = html.replace('work-gallery.js?v=1', 'work-gallery.js?v=20261208');
-            if (name === 'work.html') html = html.replace(/<head>/i, '$&<meta name="robots" content="noindex">');
+            if (name === 'work.html' || name === 'index.html') {
+              html = html.replace(/<head>/i, '$&<meta name="robots" content="noindex">');
+            }
             await writeFile(path, html);
           }
           if (checked < 45) throw new Error('Missing gallery references.');
