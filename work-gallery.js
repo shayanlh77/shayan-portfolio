@@ -89,6 +89,7 @@
 
   for (const card of cards) {
     const video = card.querySelector('video');
+    if (!video) continue;
     video.addEventListener('playing', () => {
       if (preview === video) video.parentElement.classList.add('is-playing');
     });
