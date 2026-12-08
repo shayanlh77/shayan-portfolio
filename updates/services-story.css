@@ -49,6 +49,7 @@ html[lang=en] .journey-nav nav{direction:ltr}html[lang=en] .hero-intro h1{line-h
 .journey-contact .international-contact,
 html[lang="en"] .journey-contact .local-phone { display: none; }
 html[lang="en"] .journey-contact .international-contact { display: inline-flex; }
+html[lang="en"] #service-pages a[hreflang="en"] { display: none; }
 @media (max-width: 760px) {
   .journey-hero {
     min-height: max(1010px, 128svh);
