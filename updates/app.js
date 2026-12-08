@@ -82,7 +82,7 @@ Object.assign(en, {
   workVideo45: 'Spartina',
 });
 Object.assign(fa, {
-  galleryIntro: '۴۷ ویدیو در هفت مجموعه. یک حوزه رو انتخاب کن و کارهای مرتبط رو ببین.',
+  galleryIntro: '۵۰ ویدیو در هفت مجموعه. یک حوزه رو انتخاب کن و کارهای مرتبط رو ببین.',
   tiresTitle: 'خودرو و تایر',
   tiresIntro: 'رونمایی محصول، داستان برند و محتوای تایردونی.',
   dentistryTitle: 'دندان‌پزشکی',
@@ -96,7 +96,10 @@ Object.assign(fa, {
   veterinaryTitle: 'دامپزشکی',
   productTitle: 'محصول و مد',
   productIntro: 'تدوین ویدیو برای معرفی محصول و برند.',
+  workWestwoodBeforeAfter: 'workWestwoodBeforeAfter',
+  workWestwoodDentists: 'workWestwoodDentists',
   workHarazImplant: 'workHarazImplant',
+  workAvinOpening: 'workAvinOpening',
   workTivaClarks: 'workTivaClarks',
   veterinaryIntro: 'از آماده‌سازی فضا تا معرفی کلینیک دامپزشکی آوین.',
   collectionVideos: 'ویدیو',
@@ -105,7 +108,7 @@ Object.assign(fa, {
   collectionList: 'ویدیوهای این مجموعه',
 });
 Object.assign(en, {
-  galleryIntro: '47 videos across seven collections. Choose an industry to see the work.',
+  galleryIntro: '50 videos across seven collections. Choose an industry to see the work.',
   tiresTitle: 'Automotive & Tires',
   tiresIntro: 'Product reveals, brand stories and content for Tiredooni.',
   dentistryTitle: 'Dentistry',
@@ -119,7 +122,10 @@ Object.assign(en, {
   veterinaryTitle: 'Veterinary Care',
   productTitle: 'Product & Fashion',
   productIntro: 'Video editing for product and brand showcases.',
+  workWestwoodBeforeAfter: 'وست‌وود | قبل و بعد',
+  workWestwoodDentists: 'وست‌وود | آشنایی با دندان‌پزشکان',
   workHarazImplant: 'مشاورهٔ ایمپلنت هراز',
+  workAvinOpening: 'ریل افتتاحیهٔ کلینیک آوین',
   workTivaClarks: 'تیوا استور | پشت صحنهٔ تدوین کلارکس',
   veterinaryIntro: 'From preparing the space to introducing Avin Veterinary Clinic.',
   collectionVideos: 'videos',
